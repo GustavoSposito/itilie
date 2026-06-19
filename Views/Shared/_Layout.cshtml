@@ -1,0 +1,193 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ITiliê • SENAI</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/Museu_ITILIE.styles.css" asp-append-version="true" />
+    <style>
+        body {
+            background-color: #FDFBF7;
+            color: #1A365D;
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+    <div class="bg-[#0f2440] text-white py-2 px-4 sm:px-8 border-b border-white/5 z-50 select-none">
+        <div class="max-w-7xl mx-auto flex justify-end items-center space-x-3 sm:space-x-5 text-[9px] sm:text-[10px] md:text-[11px] font-sans font-bold tracking-wider">
+            <div class="flex items-center space-x-3 sm:space-x-5 text-white/90">
+                <a href="https://www.fiesp.com.br" target="_blank" rel="noopener noreferrer" class="hover:text-[#E5A93B] transition-colors">FIESP</a>
+                <a href="https://www.ciesp.com.br" target="_blank" rel="noopener noreferrer" class="hover:text-[#E5A93B] transition-colors">CIESP</a>
+                <a href="https://www.sesisp.org.br" target="_blank" rel="noopener noreferrer" class="hover:text-[#E5A93B] transition-colors">SESI</a>
+                <a href="https://www.sp.senai.br" target="_blank" rel="noopener noreferrer" class="hover:text-[#E5A93B] transition-colors">SENAI</a>
+                <a href="https://www.fiesp.com.br/irs/" target="_blank" rel="noopener noreferrer" class="hover:text-[#E5A93B] transition-colors">IRS</a>
+            </div>
+            <span class="text-white/25">|</span>
+            <div class="flex items-center space-x-2 sm:space-x-3 text-white/90">
+                <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="hover:text-[#E5A93B] transition-colors p-0.5">
+                    <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
+                </a>
+                <span class="text-white/15">|</span>
+                <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" class="hover:text-[#E5A93B] transition-colors p-0.5">
+                    <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"></path></svg>
+                </a>
+                <span class="text-white/15">|</span>
+                <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="hover:text-[#E5A93B] transition-colors p-0.5">
+                    <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"></path><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon></svg>
+                </a>
+                <span class="text-white/15">|</span>
+                <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="hover:text-[#E5A93B] transition-colors p-0.5">
+                    <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>
+                </a>
+                <span class="text-white/15">|</span>
+                <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="hover:text-[#E5A93B] transition-colors p-0.5">
+                    <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                </a>
+                <span class="text-white/15">|</span>
+                <a href="https://wa.me" target="_blank" rel="noopener noreferrer" class="hover:text-[#E5A93B] transition-colors p-0.5">
+                    <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <header class="bg-[#FFFFFF] border-b border-[#1A365D]/10 py-4 px-4 sm:px-6 sticky top-0 z-40 backdrop-blur-md bg-white/95">
+        <div class="max-w-7xl mx-auto flex flex-wrap md:flex-nowrap items-center justify-between gap-4">
+            
+            <div class="flex items-center space-x-2 sm:space-x-3 cursor-pointer" onclick="window.location.href='@Url.Action("Index", "Galeria")'">
+                <div class="w-8 h-8 sm:w-10 sm:h-10 flex-shrink-0">
+                    <svg viewBox="0 0 100 100" class="w-full h-full fill-none" xmlns="http://www.w3.org/2000/svg">
+                        <g transform="translate(50, 50) scale(1.15)">
+                            @foreach (var angle in new int[] { 0, 72, 144, 216, 288 })
+                            {
+                                <g transform="rotate(@angle)">
+                                    <path d="M -2,-32 C 6,-31 11,-26 12,-19 C 13,-12 7,-8 4,-4 C 6,-1 8,4 8,8 C 8,14 4,19 -2,19 C -7,19 -11,15 -10,10 C -9,5 -4,2 -2,-3 C -4,-5 -7,-4 -9,-3 C -12,-2 -14,2 -14,7 C -13,13 -8,20 0,20 C 12,20 20,10 18,-5 C 17,-16 10,-25 -1,-29 Z" fill="#1A365D" stroke="#E5A93B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                                </g>
+                            }
+                        </g>
+                        <circle cx="50" cy="50" r="10" stroke="#E5A93B" stroke-width="1.2" class="opacity-60" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-serif text-lg sm:text-xl tracking-wide font-bold text-[#1A365D] leading-none mb-0.5">ITiliê</h1>
+                    <p class="text-[#1A365D]/60 text-[8px] sm:text-[10px] uppercase font-bold tracking-widest leading-none hidden sm:block">SENAI • Museu Digital</p>
+                </div>
+            </div>
+
+            <form method="get" action="@Url.Action("Index", "Galeria")" class="w-full md:w-96 relative order-last md:order-none">
+                <input type="text" name="searchQuery" value="@ViewBag.SearchQuery" placeholder="Buscar artes, alunos, cursos..." class="w-full pl-10 pr-4 py-2 sm:py-2.5 rounded-full border border-[#1A365D]/15 bg-[#FDFBF7] text-xs text-[#1A365D] focus:outline-none focus:ring-2 focus:ring-[#E5A93B]/50 transition-all font-sans" />
+                <span class="absolute left-3.5 top-2.5 sm:top-3 text-xs opacity-40">🔍</span>
+                @if (ViewBag.SelectedCategory != null) { <input type="hidden" name="category" value="@ViewBag.SelectedCategory" /> }
+                @if (ViewBag.SelectedUnit != null) { <input type="hidden" name="unit" value="@ViewBag.SelectedUnit" /> }
+                @if (ViewBag.SelectedCourse != null) { <input type="hidden" name="course" value="@ViewBag.SelectedCourse" /> }
+            </form>
+
+            <div class="flex items-center space-x-2 sm:space-x-3">
+                @if (TempData["UsuarioLogado"] != null)
+                {
+                    <div class="flex items-center gap-2 sm:gap-3 bg-[#FDFBF7] border border-[#1A365D]/15 px-3 py-1.5 sm:px-4 sm:py-1.5 rounded-full shadow-sm">
+                        <div class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#E5A93B] text-[#1A365D] font-bold text-[10px] sm:text-xs flex items-center justify-center select-none uppercase">
+                            @TempData["UsuarioLogado"].ToString().Substring(0, 1)
+                        </div>
+                        <span class="text-[10px] sm:text-[11px] font-semibold text-[#1A365D]">Olá, @TempData["UsuarioLogado"]</span>
+                        <a asp-controller="Account" asp-action="Logout" class="text-[10px] text-red-600 hover:underline font-bold ml-1">Sair</a>
+                    </div>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" class="bg-white text-[#1A365D] border border-[#1A365D]/30 hover:border-[#1A365D]/70 text-[10px] sm:text-[11px] font-medium px-3 py-2 sm:px-4 sm:py-2 rounded-full transition-all flex items-center gap-1.5 sm:gap-2 select-none whitespace-nowrap">
+                        <svg class="w-3.5 h-3.5 opacity-90 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 4h5v16h-5"></path>
+                            <line x1="3" y1="12" x2="15" y2="12"></line>
+                            <polyline points="11 8 15 12 11 16"></polyline>
+                        </svg>
+                        <span>Área do Aluno (Login)</span>
+                    </a>
+                }
+
+                <button onclick="document.getElementById('publishModal').style.display='flex'" class="bg-[#1A365D] text-[#FFFFFF] hover:bg-[#1A365D]/90 text-[9px] sm:text-[10px] font-bold tracking-wider uppercase px-3 py-2 sm:px-5 sm:py-2.5 rounded-lg border border-[#E5A93B]/20 shadow-md transition-all whitespace-nowrap">
+                    Publicar
+                </button>
+            </div>
+            
+        </div>
+    </header>
+
+    <main class="flex-grow">
+        @RenderBody()
+    </main>
+
+    <footer class="bg-[#FFFFFF] border-t border-[#1A365D]/10 py-12 px-6 mt-12 font-sans">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+            
+            <div class="md:col-span-5 space-y-3">
+                <div class="flex items-center space-x-2">
+                    <span class="font-serif text-lg font-bold text-[#1A365D]">ITiliê</span>
+                    <span class="text-[8px] font-bold bg-[#E5A93B]/10 text-[#E5A93B] border border-[#E5A93B]/20 rounded-sm px-1.5 py-0.5">MUSEU COOPERATIVO</span>
+                </div>
+                <p class="text-[#1A365D]/70 text-xs leading-relaxed max-w-md">
+                    O ateliê público virtual onde a engenharia se junta às artes plásticas e gráficas para consolidar ideias e revelar criadores de elite para a indústria.
+                </p>
+            </div>
+
+            <div class="md:col-span-4 flex justify-center md:justify-start space-x-6 text-xs text-[#1A365D]/75 font-semibold">
+                <a href="@Url.Action("Index", "Galeria")" class="hover:text-[#E5A93B] transition-colors">Galeria Digital</a>
+                <span>•</span>
+                <a href="#" class="hover:text-[#E5A93B] transition-colors">Sobre o ITiliê</a>
+                <span>•</span>
+                <a href="#" class="hover:text-[#E5A93B] transition-colors">Termos do Aluno</a>
+            </div>
+
+            <div class="md:col-span-3 flex flex-col items-center md:items-end justify-center space-y-2 border-t md:border-t-0 md:border-l border-[#1A365D]/10 pt-6 md:pt-0 md:pl-8">
+                <div class="flex flex-col items-center md:items-end justify-center space-y-1.5 select-none text-right">
+                    <div class="flex items-center space-x-2.5 h-8 mb-1">
+                        <div class="flex items-center font-sans select-none">
+                            <span class="text-[#004691] font-black text-2xl italic tracking-tighter leading-none" style="font-family: 'Inter', sans-serif">SENA</span>
+                            <span class="text-[#004691] font-black text-2xl italic tracking-tighter leading-none relative inline-block mr-1" style="font-family: 'Inter', sans-serif">
+                                I
+                                <span class="absolute top-[1.5px] right-[-3.5px] w-[4.5px] h-[9px] bg-[#F05A22]" style="transform: skewX(-24deg);"></span>
+                            </span>
+                        </div>
+                        <div class="h-6 w-[1.5px] bg-[#1A365D]/15 self-center"></div>
+                        <div class="flex flex-col justify-center text-[7px] sm:text-[7.5px] leading-[1.05] font-semibold text-[#1A365D]/80 italic uppercase tracking-tight text-left font-sans pl-0.5 select-none">
+                            <span>Serviço Nacional</span>
+                            <span>de Aprendizagem</span>
+                            <span>Industrial</span>
+                        </div>
+                    </div>
+                    <span class="text-[10px] font-bold text-[#1A365D]/50 uppercase tracking-widest">Apoio Institucional</span>
+                </div>
+                <span class="text-[9px] text-[#1A365D]/40 text-center md:text-right mt-1">© 2026 ITiliê. Serviço Nacional de Aprendizagem Industrial.</span>
+            </div>
+
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js" defer></script>
+    <script src="~/js/site.js" asp-append-version="true" defer></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

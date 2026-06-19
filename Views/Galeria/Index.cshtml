@@ -1,0 +1,502 @@
+@model List<Museu_ITILIE.Models.Obra>
+@{
+    ViewData["Title"] = "Galeria Curatorial";
+}
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in">
+
+    <!-- 1. HERO HEADER INTRODUÇÃO -->
+    <section class="text-center py-12 px-4 max-w-4xl mx-auto space-y-4">
+        <span
+            class="inline-block text-[10px] font-bold text-[#E5A93B] uppercase tracking-widest bg-[#E5A93B]/10 px-3 py-1 rounded-full border border-[#E5A93B]/20 select-none">
+            Vitrine Tecnológica das Artes
+        </span>
+        <h2 class="font-serif text-4xl sm:text-5xl font-bold tracking-tight text-[#1A365D] leading-tight">
+            Onde a precisão industrial <br />
+            <span class="italic text-transparent bg-clip-text bg-gradient-to-r from-[#E5A93B] to-[#1A365D]">ganha forma
+                de arte</span>
+            </h2>
+            <p class="text-[#1A365D]/70 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto font-sans">
+                Explore as criações de vanguarda dos estudantes do SENAI. De coleções de alta costura e designs gráficos
+                inovadores a belos protótipos tridimensionais, interfaces e produções audiovisuais.
+            </p>
+        </section>
+
+        <!-- 2. GRID PRINCIPAL: FILTROS + GALERIA -->
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8 mt-4">
+
+            <!-- SIDEBAR DE CURADORIA E PARÂMETROS -->
+            <aside class="space-y-6">
+                <div
+                    class="bg-white border border-[#1A365D]/10 rounded-2xl p-6 shadow-xs lg:sticky lg:top-24 transition-all">
+
+                    <div class="flex items-center justify-between border-b border-[#1A365D]/10 pb-4 mb-5">
+                        <h3 class="font-serif text-lg font-bold text-[#1A365D]">Curadoria</h3>
+                        <a href="@Url.Action("Index", "Galeria")"
+                           class="text-[10px] font-bold text-[#E5A93B] uppercase tracking-wider hover:text-[#1A365D] transition-colors hover:underline">Limpar</a>
+                    </div>
+
+                    <!-- Categoria Principal Sotaque tabs -->
+                    <div class="space-y-1 mb-6">
+                        <label class="text-[9px] font-bold text-[#1A365D]/45 uppercase tracking-widest block mb-2">Filtrar
+                            Obra</label>
+                            @foreach (var cat in (ViewBag.Categories as List<string>) ?? new List<string>())
+                            {
+                                var isSelected = cat == ViewBag.SelectedCategory;
+                                <a href="@Url.Action("Index", "Galeria", new { category = cat, unit = ViewBag.SelectedUnit, course = ViewBag.SelectedCourse, searchQuery = ViewBag.SearchQuery })"
+                                   class="flex justify-between items-center px-3.5 py-2.5 rounded-xl text-xs font-semibold select-none transition-all duration-200 @(isSelected ? "bg-[#E5A93B]/10 text-[#1A365D] ring-1 ring-[#E5A93B]/30 font-bold" : "text-[#1A365D]/80 hover:bg-[#1A365D]/5")">
+                                    <span>@cat</span>
+                                    @if (isSelected)
+                                    {
+                                        <span class="w-1.5 h-1.5 rounded-full bg-[#E5A93B]"></span>
+                                    }
+                                </a>
+                            }
+                        </div>
+
+                        <!-- Input Selection: Curso Acadêmico -->
+                        <form method="get" action="@Url.Action("Index", "Galeria")" class="space-y-4">
+                            @if (!string.IsNullOrEmpty(ViewBag.SelectedCategory))
+                            {
+                                <input type="hidden" name="category"
+                                       value="@ViewBag.SelectedCategory" />
+                            }
+                            @if (!string.IsNullOrEmpty(ViewBag.SelectedUnit))
+                            {
+                                <input type="hidden" name="unit"
+                                       value="@ViewBag.SelectedUnit" />
+                            }
+                            @if (!string.IsNullOrEmpty(ViewBag.SearchQuery))
+                            {
+                                <input type="hidden" name="searchQuery"
+                                       value="@ViewBag.SearchQuery" />
+                            }
+
+                            <div>
+                                <label class="text-[9px] font-bold text-[#1A365D]/45 uppercase tracking-widest block mb-2">Curso
+                                    Acadêmico</label>
+                                    <select name="course" onchange="this.form.submit()"
+                                            class="w-full text-xs font-medium text-[#1A365D] bg-transparent border-b border-[#1A365D]/20 pb-2 focus:outline-none focus:border-[#E5A93B] cursor-pointer transition-all">
+                                        <option value="">Todos os Cursos</option>
+                                        @foreach (var course in (ViewBag.Courses as List<string>) ?? new List<string>())
+                                        {
+                                            <option value="@course" selected="@(course == ViewBag.SelectedCourse)">@course</option>
+                                        }
+                                    </select>
+                                </div>
+                            </form>
+
+                            <!-- Input Selection: Sede Regional -->
+                            <form method="get" action="@Url.Action("Index", "Galeria")" class="space-y-4 mt-6">
+                                @if (!string.IsNullOrEmpty(ViewBag.SelectedCategory))
+                                {
+                                    <input type="hidden" name="category"
+                                           value="@ViewBag.SelectedCategory" />
+                                }
+                                @if (!string.IsNullOrEmpty(ViewBag.SelectedCourse))
+                                {
+                                    <input type="hidden" name="course"
+                                           value="@ViewBag.SelectedCourse" />
+                                }
+                                @if (!string.IsNullOrEmpty(ViewBag.SearchQuery))
+                                {
+                                    <input type="hidden" name="searchQuery"
+                                           value="@ViewBag.SearchQuery" />
+                                }
+
+                                <div>
+                                    <label class="text-[9px] font-bold text-[#1A365D]/45 uppercase tracking-widest block mb-2">Sede
+                                        Regional</label>
+                                        <select name="unit" onchange="this.form.submit()"
+                                                class="w-full text-xs font-medium text-[#1A365D] bg-transparent border-b border-[#1A365D]/20 pb-2 focus:outline-none focus:border-[#E5A93B] cursor-pointer transition-all">
+                                            <option value="">Todas as Sedes</option>
+                                            @foreach (var unit in (ViewBag.Units as List<string>) ?? new List<string>())
+                                            {
+                                                <option value="@unit" selected="@(unit == ViewBag.SelectedUnit)">@unit</option>
+                                            }
+                                        </select>
+                                    </div>
+                                </form>
+
+                            </div>
+                        </aside>
+
+                        <!-- GRID DE EXPOSIÇÃO DAS OBRAS -->
+                        <main class="lg:col-span-3 space-y-6">
+
+                            <div
+                                class="flex items-center justify-between bg-white border border-[#1A365D]/5 px-5 py-3 rounded-xl shadow-xs">
+                                <span class="text-xs text-[#1A365D]/60 font-semibold">Exibindo <strong
+                                    class="text-[#1A365D] font-bold">@(Model?.Count() ?? 0)</strong> obras de arte</span>
+                                    @if (!string.IsNullOrEmpty(ViewBag.SelectedCategory) || !string.IsNullOrEmpty(ViewBag.SelectedUnit) ||
+                                    !string.IsNullOrEmpty(ViewBag.SelectedCourse) || !string.IsNullOrEmpty(ViewBag.SearchQuery))
+                                    {
+                                        <a href="@Url.Action("Index", "Galeria")"
+                                           class="text-xs text-[#E5A93B] hover:text-[#1A365D] transition-colors font-bold">Limpar Filtros</a>
+                                    }
+                                </div>
+
+                                @if (Model == null || !Model.Any())
+                                {
+                                    <div class="text-center py-24 bg-white border border-[#1A365D]/10 rounded-2xl max-w-xl mx-auto shadow-xs">
+                                        <span class="text-4xl block mb-4 animate-pulse">🔭</span>
+                                        <h3 class="font-serif text-xl font-bold text-[#1A365D]">Nenhuma obra curada</h3>
+                                        <p class="text-xs text-[#1A365D]/60 max-w-xs mx-auto mt-2 leading-relaxed">Nenhum projeto dos estudantes
+                                            corresponde aos filtros selecionados de momento.</p>
+                                        </div>
+                                    }
+            else
+                                    {
+                                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                            @foreach (var obra in Model)
+                                            {
+                                                <!-- PROJETO CARD (SHOWCASE) -->
+                                                <article
+                                                    class="bg-[#FFFFFF] border border-[#1A365D]/10 rounded-xl overflow-hidden hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 group flex flex-col justify-between"
+                                                    id="card-@obra.Id">
+
+                                                    <!-- Image Frame ratio 4:5 -->
+                                                    <div class="aspect-[4/5] bg-[#FDFBF7] relative overflow-hidden flex items-center justify-center cursor-pointer"
+                                                         onclick="openDetailsModal('@obra.Id')">
+                                                        @* 📸 SE FOR ÁUDIO: Renderiza um player visual estático com ícone *@
+                                                        @if (obra.Category == "Áudio")
+                                                        {
+                                                            <div
+                                                                class="w-full h-72 bg-[#1A365D] flex flex-col items-center justify-center text-white relative overflow-hidden group">
+                                                                <div class="absolute inset-0 opacity-10 flex items-center justify-around px-8">
+                                                                    <div class="w-1 h-20 bg-white rounded animate-pulse"></div>
+                                                                    <div class="w-1 h-32 bg-white rounded animate-pulse" style="animation-delay: 0.2s">
+                                                                    </div>
+                                                                    <div class="w-1 h-16 bg-white rounded animate-pulse" style="animation-delay: 0.4s">
+                                                                    </div>
+                                                                    <div class="w-1 h-28 bg-white rounded animate-pulse" style="animation-delay: 0.6s">
+                                                                    </div>
+                                                                </div>
+
+                                                                <div
+                                                                    class="text-5xl mb-3 transform group-hover:scale-110 transition-transform duration-300">
+                                                                    🎵</div>
+                                                                    <span class="text-[10px] uppercase font-bold tracking-widest text-[#E5A93B]">Obra em
+                                                                        Áudio</span>
+                                                                        <p class="text-[9px] text-white/40 font-mono mt-1">Clique para ouvir no acervo</p>
+                                                                    </div>
+                                                                }
+@* 🎥 SE FOR VÍDEO: Renderiza uma capa escura com botão de Play *@
+                        else if (obra.Category == "Vídeo")
+                                                                {
+                                                                    <div
+                                                                        class="w-full h-72 bg-[#0F172A] flex flex-col items-center justify-center text-white relative overflow-hidden group">
+                                                                        <div
+                                                                            class="w-14 h-14 rounded-full bg-[#E5A93B] flex items-center justify-center shadow-2xl transition-all duration-300 group-hover:scale-110 group-hover:bg-[#E5A93B]/90 z-10">
+                                                                            <span class="text-[#1A365D] text-xl ml-1">▶</span>
+                                                                        </div>
+
+                                                                        <span class="text-[10px] uppercase font-bold tracking-widest text-white/60 mt-4 z-10">Media
+                                                                            / Vídeo</span>
+                                                                            <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+                                                                        </div>
+                                                                    }
+@* 📸 PADRÃO: Fotografia, Engenharia Visual ou Outros *@
+                        else
+                                                                    {
+                                                                        if (!string.IsNullOrEmpty(obra.Image))
+                                                                        {
+                                                                            <img src="@obra.Image" alt="@obra.Title"
+                                                                                 class="w-full h-72 object-cover transition-transform duration-500 hover:scale-105" />
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <div class="w-full h-72 bg-[#F4F4F5] flex flex-col items-center justify-center text-zinc-400">
+                                                                                <span class="text-3xl mb-1">🖼️</span>
+                                                                                <span class="text-[10px] font-mono">Sem imagem disponível</span>
+                                                                            </div>
+                                                                        }
+                                                                    }
+
+                                                                    <!-- Tags / Meta -->
+                                                                    <div class="absolute top-3 left-3 flex flex-col gap-1.5 z-20 select-none">
+                                                                        <span
+                                                                            class="bg-[#1A365D] text-white text-[9px] font-bold tracking-wider uppercase px-2.5 py-1 rounded shadow-xs">
+                                                                            @obra.Category
+                                                                        </span>
+                                                                        @if (!string.IsNullOrEmpty(obra.Status))
+                                                                        {
+                                                                            <span
+                                                                                class="bg-[#E5A93B] text-[#1A365D] text-[8px] font-extrabold tracking-wider uppercase px-1.5 py-0.5 rounded shadow-xs self-start">
+                                                                                @obra.Status
+                                                                            </span>
+                                                                        }
+                                                                    </div>
+                                                                </div>
+
+                                                                <!-- Footer Card content -->
+                                                                <div class="p-5 flex flex-col justify-between flex-grow">
+                                                                    <div class="mb-4 space-y-1">
+                                                                        <h4 class="font-serif text-lg font-bold tracking-tight text-[#1A365D] hover:text-[#E5A93B] cursor-pointer transition-colors line-clamp-2"
+                                                                            onclick="openDetailsModal('@obra.Id')">
+                                                                            @obra.Title
+                                                                        </h4>
+                                                                        <p class="text-[10px] uppercase tracking-wider font-semibold text-[#1A365D]/55">@obra.Author
+                                                                        </p>
+                                                                    </div>
+
+                                                                    <div class="flex items-center justify-between border-t border-[#1A365D]/5 pt-4 mt-auto">
+                                                                        <span
+                                                                        class="text-[9px] font-bold text-[#E5A93B] font-mono leading-none tracking-tight">@obra.SedeRegional</span>
+
+                                                                        <div class="flex items-center space-x-3 text-xs font-semibold select-none">
+                                                                            <!-- Likes click Action -->
+                                                                            <form method="post" action="@Url.Action("ToggleLike", "Galeria", new { id = obra.Id })"
+                                                                                  class="inline">
+                                                                                @Html.AntiForgeryToken()
+                                                                                <button type="submit"
+                                                                                        class="flex items-center space-x-1 hover:scale-110 active:scale-95 transition-all @(obra.LikedByUser ? "text-[#E5A93B]" : "text-[#1A365D]")">
+                                                                                    <span>@(obra.LikedByUser ? "❤️" : "🖤")</span>
+                                                                                    <span class="font-mono text-[10px]">@obra.Likes</span>
+                                                                                </button>
+                                                                            </form>
+
+                                                                            <span class="text-[#1A365D]/20">|</span>
+
+                                                                            <div class="flex items-center space-x-1 cursor-pointer hover:text-[#E5A93B] transition-colors"
+                                                                                 onclick="openDetailsModal('@obra.Id')">
+                                                                                <span>💬</span>
+                                                                                <span class="font-mono text-[10px]">@(obra.Comments?.Count ?? 0)</span>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </article>
+                                                        }
+                                                    </div>
+                                                }
+
+                                            </main>
+                                        </div>
+                                    </div>
+
+                                    <!-- ================= MODALS DE INTERAÇÃO ================= -->
+
+                                    <!-- MODAL I: PUBLICAR OBRA (Upload Submission) -->
+                                    <div id="publishModal"
+                                         class="fixed inset-0 bg-[#0f2440]/60 backdrop-blur-md z-50 flex items-center justify-center p-4 transition-all duration-300"
+                                         style="display:none;">
+                                        <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden border border-[#1A365D]/10">
+
+                                            <div
+                                                class="bg-[#1A365D] text-white p-6 flex justify-between items-center border-[#E5A93B]/20 border-b select-none">
+                                                <div>
+                                                    <h4 class="font-serif text-lg font-bold">Publicar Obra no Ateliê</h4>
+                                                    <p class="text-white/60 text-[10px] uppercase font-bold tracking-widest leading-3 mt-0.5">Compartilhe
+                                                        sua obra com especialistas e mentores</p>
+                                                    </div>
+                                                    <button onclick="document.getElementById('publishModal').style.display='none'"
+                                                            class="text-white/70 hover:text-[#E5A93B] text-2xl font-light transition-colors leading-none">&times;</button>
+                                                </div>
+
+                                                <form method="post" action="@Url.Action("Publish", "Galeria")" enctype="multipart/form-data"
+                                                      class="p-6 space-y-4 max-h-[80vh] overflow-y-auto font-sans">
+                                                    @Html.AntiForgeryToken()
+
+                                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                                        <div>
+                                                            <label class="text-[9px] font-bold text-[#1A365D]/45 uppercase tracking-widest block mb-1">Título da
+                                                                Obra *</label>
+                                                                <input type="text" name="Title" required placeholder="Ex: Origami Modular"
+                                                                       class="w-full px-3.5 py-2.5 rounded-lg border border-[#1A365D]/15 text-xs text-[#1A365D] bg-[#FDFBF7] focus:outline-none focus:ring-1 focus:ring-[#E5A93B]" />
+                                                            </div>
+                                                            <div>
+                                                                <label class="text-[9px] font-bold text-[#1A365D]/45 uppercase tracking-widest block mb-1">Seu Nome
+                                                                    / Equipe *</label>
+                                                                    <input type="text" name="Author" required placeholder="Ex: Clara Meireles"
+                                                                           class="w-full px-3.5 py-2.5 rounded-lg border border-[#1A365D]/15 text-xs text-[#1A365D] bg-[#FDFBF7] focus:outline-none focus:ring-1 focus:ring-[#E5A93B]" />
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                                                <div>
+                                                                    <label class="text-[9px] font-bold text-[#1A365D]/45 uppercase tracking-widest block mb-1">Categoria
+                                                                        *</label>
+                                                                        <select name="Category" required
+                                                                                class="w-full px-3.5 py-2.5 rounded-lg border border-[#1A365D]/15 text-sm text-[#1A365D] bg-[#FDFBF7] focus:outline-none focus:ring-1 focus:ring-[#E5A93B] cursor-pointer appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%231A365D%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E')] bg-[length:10px_auto] bg-[right_14px_center] bg-no-repeat">
+                                                                            <option value="" disabled selected hidden>Selecione uma categoria...</option>
+                                                                            <option value="Fotografia">Fotografia</option>
+                                                                            <option value="Vídeo">Vídeo</option>
+                                                                            <option value="Áudio">Áudio</option>
+                                                                            <option value="Escrita">Escrita</option>
+                                                                        </select>
+                                                                    </div>
+                                                                    <div>
+                                                                        <label class="text-[9px] font-bold text-[#1A365D]/45 uppercase tracking-widest block mb-1">Curso
+                                                                            Acadêmico *</label>
+                                                                            <select name="AcademicCourse" required
+                                                                                    class="w-full px-3.5 py-2.5 rounded-lg border border-[#1A365D]/15 text-sm text-[#1A365D] bg-[#FDFBF7] focus:outline-none focus:ring-1 focus:ring-[#E5A93B] cursor-pointer appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%231A365D%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E')] bg-[length:10px_auto] bg-[right_14px_center] bg-no-repeat">
+                                                                                <option value="" disabled selected hidden>Selecione um curso...</option>
+                                                                                <option value="Audiovisual e Animação">Audiovisual e Animação</option>
+                                                                                <option value="Design Gráfico">Design Gráfico</option>
+                                                                                <option value="Multimídia">Multimídia</option>
+                                                                                <option value="Desenvolvimento de Sistemas">Desenvolvimento de Sistemas</option>
+                                                                            </select>
+                                                                        </div>
+                                                                    </div>
+
+                                                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                                                        <div>
+                                                                            <label class="text-[9px] font-bold text-[#1A365D]/45 uppercase tracking-widest block mb-1">Sede
+                                                                                Regional SENAI *</label>
+                                                                                <select name="SedeRegional" required
+                                                                                        class="w-full px-3.5 py-2.5 rounded-lg border border-[#1A365D]/15 text-sm text-[#1A365D] bg-[#FDFBF7] focus:outline-none focus:ring-1 focus:ring-[#E5A93B] cursor-pointer appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%231A365D%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E')] bg-[length:10px_auto] bg-[right_14px_center] bg-no-repeat">
+                                                                                    <option value="" disabled selected hidden>Selecione uma sede...</option>
+                                                                                    <option value="SENAI Francisco Matarazzo (Brás - São Paulo)">SENAI Francisco Matarazzo (Brás -
+                                                                                        São Paulo)</option>
+                                                                                        <option value="SENAI São Caetano do Sul">SENAI São Caetano do Sul</option>
+                                                                                        <option value="SENAI Informática">SENAI Informática</option>
+                                                                                        <option value="SENAI Ipiranga">SENAI Ipiranga</option>
+                                                                                    </select>
+                                                                                </div>
+                                                                                <div>
+                                                                                    <label class="text-[9px] font-bold text-[#1A365D]/45 uppercase tracking-widest block mb-1">Tutor /
+                                                                                        Orientador</label>
+                                                                                        <input type="text" name="Advisor" placeholder="Ex: Prof. Marcos Donato"
+                                                                                               class="w-full px-3.5 py-2.5 rounded-lg border border-[#1A365D]/15 text-xs text-[#1A365D] bg-[#FDFBF7] focus:outline-none focus:ring-1 focus:ring-[#E5A93B]" />
+                                                                                    </div>
+                                                                                </div>
+
+                                                                                <div>
+                                                                                    <label class="text-[9px] font-bold text-[#1A365D]/45 uppercase tracking-widest block mb-1">PROJETO OU
+                                                                                        MÍDIA (IMAGEM, ÁUDIO, VÍDEO OU PDF) *</label>
+
+                                                                                        <div id="drop-zone"
+                                                                                             class="border-2 border-dashed border-[#1A365D]/25 rounded-xl p-6 text-center bg-[#FDFBF7]/40 hover:bg-[#FDFBF7] hover:border-[#1A365D]/50 transition-all cursor-pointer">
+                                                                                            <div id="drop-zone-content" class="space-y-1.5">
+                                                                                                <div class="text-2xl" id="box-icon">📁</div>
+                                                                                                <p class="text-xs font-semibold text-[#1A365D]">Arraste e solte seu arquivo aqui</p>
+                                                                                                <p class="text-[10px] text-[#1A365D]/50">Formatos aceitos: Imagens, MP3, MP4 e PDF</p>
+                                                                                                <span
+                                                                                                    class="inline-block mt-1 px-3 py-1 bg-[#1A365D]/5 text-[#1A365D] text-[10px] font-bold rounded-md border border-[#1A365D]/10">Procurar
+                                                                                                    no Dispositivo</span>
+                                                                                                </div>
+
+                                                                                                <input type="file" name="arquivoUpload" id="real-file-input"
+                                                                                                       accept="image/*,audio/*,video/*,application/pdf" class="hidden" required />
+
+                                                                                                <div id="file-preview" class="hidden mt-1">
+                                                                                                    <div
+                                                                                                        class="inline-flex items-center gap-2 p-2 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-800 text-xs">
+                                                                                                        <span id="file-name-text" class="font-medium"></span>
+                                                                                                        <button type="button" id="btn-remove-file"
+                                                                                                                class="text-red-500 hover:text-red-700 font-bold ml-2 underline text-[11px]">Remover</button>
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+
+                                                                                        <div>
+                                                                                            <label class="text-[9px] font-bold text-[#1A365D]/45 uppercase tracking-widest block mb-1">Conceito e
+                                                                                                Descrição Estética *</label>
+                                                                                                <textarea name="Description" required rows="3"
+                                                                                                          placeholder="Qual a mensagem estética ou industrial da sua obra?"
+                                                                                                          class="w-full px-3.5 py-2.5 rounded-lg border border-[#1A365D]/15 text-xs text-[#1A365D] bg-[#FDFBF7] focus:outline-none focus:ring-1 focus:ring-[#E5A93B] resize-none"></textarea>
+                                                                                            </div>
+
+                                                                                            <div>
+                                                                                                <label class="text-[9px] font-bold text-[#1A365D]/45 uppercase tracking-widest block mb-1">Técnicas /
+                                                                                                    Tecnologias (separadas por vírgulas)</label>
+                                                                                                    <input type="text" name="rawTechnologies" placeholder="Moulage, Termo-Moldagem, Corte CNC"
+                                                                                                           class="w-full px-3.5 py-2.5 rounded-lg border border-[#1A365D]/15 text-xs text-[#1A365D] bg-[#FDFBF7] focus:outline-none focus:ring-1 focus:ring-[#E5A93B]" />
+                                                                                                </div>
+
+                                                                                                <div class="flex justify-end space-x-3 pt-4 border-t border-[#1A365D]/10 select-none">
+                                                                                                    <button type="button" onclick="document.getElementById('publishModal').style.display='none'"
+                                                                                                            class="px-4 py-2 border border-[#1A365D]/20 rounded-lg text-xs font-bold text-[#1A365D]/70 hover:bg-[#1A365D]/5 transition-colors">Cancelar</button>
+                                                                                                    <button type="submit"
+                                                                                                            class="bg-[#1A365D] text-white font-bold text-xs px-6 py-2 rounded-lg hover:bg-[#1A365D]/90 shadow-md transition-all">Protocolar
+                                                                                                        e Publicar</button>
+                                                                                                    </div>
+                                                                                                </form>
+                                                                                            </div>
+                                                                                        </div>
+
+                                                                                        <!-- DETALHES INTERACTIVES SCRIPT PROXIES -->
+                                                                                        <script>
+                                                                                            function openDetailsModal(id) {
+                                                                                                var baseUrl = '@Url.Action("Details", "Galeria")';
+                                                                                                window.location.href = baseUrl + '/' + id;
+                                                                                            }
+                                                                                        </script>
+
+                                                                                        <style>
+                                                                                            .animate-fade-in {
+                                                                                                opacity: 0;
+                                                                                                transform: translateY(6px);
+                                                                                                animation: fadeIn 0.4s ease-out forwards;
+                                                                                            }
+
+                                                                                            @@keyframes fadeIn {
+                                                                                                to {
+                                                                                                    opacity: 1;
+                                                                                                    transform: translateY(0);
+                                                                                                }
+                                                                                            }
+                                                                                        </style>
+
+                                                                                        <script>
+                                                                                            document.addEventListener("DOMContentLoaded", function () {
+                                                                                                const dropZone = document.getElementById("drop-zone");
+                                                                                                const realInput = document.getElementById("real-file-input");
+                                                                                                const filePreview = document.getElementById("file-preview");
+                                                                                                const fileNameText = document.getElementById("file-name-text");
+                                                                                                const btnRemove = document.getElementById("btn-remove-file");
+                                                                                                const dropContent = document.getElementById("drop-zone-content");
+
+                                                                                                // Quando clicar na caixa tracejada, abre a janela de escolha de arquivos do computador
+                                                                                                dropZone.addEventListener("click", (e) => {
+                                                                                                    if (e.target !== btnRemove) realInput.click();
+                                                                                                });
+
+                                                                                                // Quando o usuário escolhe o arquivo pela janela tradicional
+                                                                                                realInput.addEventListener("change", function () {
+                                                                                                    if (this.files.length > 0) mostrarPrevia(this.files[0].name);
+                                                                                                });
+
+                                                                                                // Efeitos visuais de arrastar o arquivo por cima da caixa
+                                                                                                ["dragenter", "dragover"].forEach(eventName => {
+                                                                                                    dropZone.addEventListener(eventName, (e) => {
+                                                                                                        e.preventDefault();
+                                                                                                        dropZone.classList.add("border-[#1A365D]", "bg-[#f0f7ff]");
+                                                                                                    }, false);
+                                                                                                });
+
+                                                                                                ["dragleave", "drop"].forEach(eventName => {
+                                                                                                    dropZone.addEventListener(eventName, (e) => {
+                                                                                                        e.preventDefault();
+                                                                                                        dropZone.classList.remove("border-[#1A365D]", "bg-[#f0f7ff]");
+                                                                                                    }, false);
+                                                                                                });
+
+                                                                                                // Quando o usuário solta/soltar o arquivo dentro da caixa
+                                                                                                dropZone.addEventListener("drop", (e) => {
+                                                                                                    e.preventDefault();
+                                                                                                    const files = e.dataTransfer.files;
+                                                                                                    if (files.length > 0 && files[0].type.startsWith("image/")) {
+                                                                                                        realInput.files = files; // Vincula o arquivo arrastado ao formulário
+                                                                                                        mostrarPrevia(files[0].name);
+                                                                                                    }
+                                                                                                });
+
+                                                                                                // Função que esconde o texto padrão e mostra o nome do arquivo selecionado
+                                                                                                function mostrarPrevia(nome) {
+                                                                                                    fileNameText.textContent = "✔ Foto: " + nome;
+                                                                                                    filePreview.classList.remove("hidden");
+                                                                                                    dropContent.classList.add("hidden");
+                                                                                                }
+
+                                                                                                // Botão de remover o arquivo anexado por engano
+                                                                                                btnRemove.addEventListener("click", function (e) {
+                                                                                                    e.stopPropagation(); // Evita reabrir a janela de arquivos ao clicar em remover
+                                                                                                    realInput.value = "";
+                                                                                                    filePreview.classList.add("hidden");
+                                                                                                    dropContent.classList.remove("hidden");
+                                                                                                });
+                                                                                            });
+                                                                                        </script>
