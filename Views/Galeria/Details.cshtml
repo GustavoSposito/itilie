@@ -5,16 +5,28 @@
 
 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
 
+    @* Banner dinâmico de aviso/erro caso o usuário logado não possa curtir/comentar *@
+    @if (TempData["Erro"] != null)
+    {
+        <div class="bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3 rounded-xl text-xs font-semibold mb-6 flex items-center justify-between shadow-xs animate-fade-in">
+            <div class="flex items-center space-x-2">
+                <span>⚠️</span>
+                <span>@TempData["Erro"]</span>
+            </div>
+            <button type="button" class="text-amber-500 hover:text-amber-700 font-bold text-sm" onclick="this.parentElement.remove();">×</button>
+        </div>
+    }
+
     <a href="@Url.Action("Index", "Galeria")"
        class="inline-flex items-center space-x-2 text-xs font-bold text-[#1A365D]/60 hover:text-[#E5A93B] mb-6 transition-colors">
-        <span>←</span> <span>Voltar para a Galeria Curatorial</span>
+         <span>←</span> <span>Voltar para a Galeria Curatorial</span>
     </a>
 
     <div class="bg-white border border-[#1A365D]/10 rounded-2xl overflow-hidden shadow-2xl grid grid-cols-1 md:grid-cols-12">
 
         <div class="md:col-span-5 relative bg-[#1A365D] min-h-[400px] flex items-center justify-center">
             
-            @* 🎵 SE FOR ÁUDIO (Garante o player se a categoria for Áudio ou se o arquivo for de áudio) *@
+            @* 🎵 SE FOR ÁUDIO *@
             @if (Model.Category == "Áudio" || (!string.IsNullOrEmpty(Model.Image) && (Model.Image.EndsWith(".mp3", StringComparison.OrdinalIgnoreCase) || Model.Image.EndsWith(".wav", StringComparison.OrdinalIgnoreCase) || Model.Image.EndsWith(".ogg", StringComparison.OrdinalIgnoreCase))))
             {
                 <div class="flex flex-col items-center justify-center w-full p-6 z-10 mb-24 text-center">
@@ -97,7 +109,7 @@
                     <p class="text-xs text-[#1A365D]/85 leading-relaxed bg-[#FDFBF7] p-4 rounded-xl border border-[#1A365D]/5">
                         @Model.Description
                     </p>
-                }
+                </div>
 
                 @if (!string.IsNullOrEmpty(Model.Methodology))
                 {
@@ -159,43 +171,46 @@
                             <div class="p-3.5 bg-[#1A365D]/5 rounded-xl border border-[#1A365D]/5 space-y-1">
                                 <div class="flex justify-between items-center text-[10px]">
                                     <span class="font-bold text-[#1A365D]">@comm.Author</span>
-                                    <span class="text-[#1A365D]/40">@comm.Date</span>
+                                    <span class="text-[#1A365D]/40">@comm.DataComentario.ToString("dd/MM/yyyy HH:mm")</span>
                                 </div>
-                                <span class="block text-[9px] text-[#E5A93B] font-bold uppercase tracking-wider">@comm.Role</span>
-                                <p class="text-xs text-[#1A365D]/80 leading-relaxed mt-1">@comm.Text</p>
+                                <p class="text-xs text-[#1A365D]/80 leading-relaxed mt-1">@comm.Texto</p>
                             </div>
                         }
                     </div>
                 }
 
-                <form method="post" action="@Url.Action("AddComment", "Home")" class="space-y-3 pt-3">
+                <form method="post" action="@Url.Action("AddComment", "Galeria")" class="space-y-3 pt-3">
                     @Html.AntiForgeryToken()
-                    <input type="hidden" name="projectId" value="@Model.Id" />
-
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <input type="text" name="author" required placeholder="Seu Nome"
-                               class="px-3 py-2 rounded-lg border border-[#1A365D]/10 text-xs w-full bg-[#FDFBF7]" />
-                        <input type="text" name="role" placeholder="Seu Cargo / Papel"
-                               class="px-3 py-2 rounded-lg border border-[#1A365D]/10 text-xs w-full bg-[#FDFBF7]" />
-                    </div>
+                    <input type="hidden" name="idObra" value="@Model.Id" />
 
                     <div class="flex gap-2">
-                        <textarea name="text" required rows="2" placeholder="Digite sua crítica técnica ou avaliação..."
-                                  class="px-3 py-2 rounded-lg border border-[#1A365D]/10 text-xs w-full bg-[#FDFBF7] resize-none"></textarea>
+                        <textarea name="textoComentario" required rows="2" placeholder="Digite sua crítica técnica ou avaliação..."
+                                  class="px-3 py-2 rounded-lg border border-[#1A365D]/10 text-xs w-full bg-[#FDFBF7] resize-none focus:outline-none focus:ring-1 focus:ring-[#E5A93B]"></textarea>
                         <button type="submit"
-                                class="bg-[#1A365D] text-white font-bold text-xs px-4 py-2 rounded-lg hover:bg-[#1A365D]/90 self-end">
+                                class="bg-[#1A365D] text-white font-bold text-xs px-4 py-2 rounded-lg hover:bg-[#1A365D]/90 self-end transition-colors h-9">
                             Criticar
                         </button>
                     </div>
                 </form>
             </div>
 
-            @* 🛠️ NOVA SEÇÃO DE AÇÕES ESTILIZADA COM TAILWIND DENTRO DO CARD BRANCO *@
             <div class="pt-6 border-t border-[#1A365D]/10 flex justify-between items-center w-full mt-4">
-                <a asp-action="Index" 
-                   class="border border-[#1A365D]/30 text-[#1A365D] font-bold text-xs px-4 py-2 rounded-lg hover:bg-[#1A365D]/5 transition-colors">
-                    ← Voltar à Galeria
-                </a>
+                <div class="flex items-center space-x-3">
+                    <a asp-action="Index" 
+                       class="border border-[#1A365D]/30 text-[#1A365D] font-bold text-xs px-4 py-2 rounded-lg hover:bg-[#1A365D]/5 transition-colors">
+                        ← Voltar à Galeria
+                    </a>
+
+                    <form asp-action="ToggleLike" asp-controller="Galeria" asp-route-id="@Model.Id" method="post" class="inline">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" 
+                                class="flex items-center space-x-1.5 border border-pink-500/30 text-pink-600 bg-pink-50/30 font-bold text-xs px-4 py-2 rounded-lg hover:bg-pink-50 transition-colors shadow-xs">
+                            <span>❤️</span>
+                            <span>Curtir</span>
+                            <span class="bg-pink-600 text-white text-[10px] px-1.5 py-0.5 rounded-full ml-1">@Model.Likes</span>
+                        </button>
+                    </form>
+                </div>
 
                 <form asp-action="Delete" asp-controller="Galeria" asp-route-id="@Model.Id" method="post" class="inline">
                     @Html.AntiForgeryToken()

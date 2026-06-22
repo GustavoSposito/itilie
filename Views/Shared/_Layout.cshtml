@@ -105,33 +105,40 @@
                 @if (ViewBag.SelectedCourse != null) { <input type="hidden" name="course" value="@ViewBag.SelectedCourse" /> }
             </form>
 
-            <div class="flex items-center space-x-2 sm:space-x-3">
-                @if (TempData["UsuarioLogado"] != null)
-                {
-                    <div class="flex items-center gap-2 sm:gap-3 bg-[#FDFBF7] border border-[#1A365D]/15 px-3 py-1.5 sm:px-4 sm:py-1.5 rounded-full shadow-sm">
-                        <div class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#E5A93B] text-[#1A365D] font-bold text-[10px] sm:text-xs flex items-center justify-center select-none uppercase">
-                            @TempData["UsuarioLogado"].ToString().Substring(0, 1)
-                        </div>
-                        <span class="text-[10px] sm:text-[11px] font-semibold text-[#1A365D]">Olá, @TempData["UsuarioLogado"]</span>
-                        <a asp-controller="Account" asp-action="Logout" class="text-[10px] text-red-600 hover:underline font-bold ml-1">Sair</a>
-                    </div>
-                }
-                else
-                {
-                    <a asp-controller="Account" asp-action="Login" class="bg-white text-[#1A365D] border border-[#1A365D]/30 hover:border-[#1A365D]/70 text-[10px] sm:text-[11px] font-medium px-3 py-2 sm:px-4 sm:py-2 rounded-full transition-all flex items-center gap-1.5 sm:gap-2 select-none whitespace-nowrap">
-                        <svg class="w-3.5 h-3.5 opacity-90 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M14 4h5v16h-5"></path>
-                            <line x1="3" y1="12" x2="15" y2="12"></line>
-                            <polyline points="11 8 15 12 11 16"></polyline>
-                        </svg>
-                        <span>Área do Aluno (Login)</span>
-                    </a>
-                }
+            @using Microsoft.AspNetCore.Http
 
-                <button onclick="document.getElementById('publishModal').style.display='flex'" class="bg-[#1A365D] text-[#FFFFFF] hover:bg-[#1A365D]/90 text-[9px] sm:text-[10px] font-bold tracking-wider uppercase px-3 py-2 sm:px-5 sm:py-2.5 rounded-lg border border-[#E5A93B]/20 shadow-md transition-all whitespace-nowrap">
-                    Publicar
-                </button>
-            </div>
+@if (Context.Session.GetString("UsuarioLogado") != null)
+{
+    var nomeUsuario = Context.Session.GetString("UsuarioLogado");
+
+    <div class="flex items-center gap-2 sm:gap-3 bg-[#FDFBF7] border border-[#1A365D]/15 px-3 py-1.5 sm:px-4 sm:py-1.5 rounded-full shadow-sm">
+        <div class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#E5A93B] text-[#1A365D] font-bold text-[10px] sm:text-xs flex items-center justify-center select-none uppercase">
+            @nomeUsuario.Substring(0, 1)
+        </div>
+        <span class="text-[10px] sm:text-[11px] font-semibold text-[#1A365D]">Olá, @nomeUsuario</span>
+        <a asp-controller="Autenticacao" asp-action="Sair" class="text-[10px] text-red-600 hover:underline font-bold ml-1">Sair</a>
+    </div>
+
+    <button onclick="document.getElementById('publishModal').style.display='flex'" class="bg-[#1A365D] text-[#FFFFFF] hover:bg-[#1A365D]/90 text-[9px] sm:text-[10px] font-bold tracking-wider uppercase px-3 py-2 sm:px-5 sm:py-2.5 rounded-lg border border-[#E5A93B]/20 shadow-md transition-all whitespace-nowrap">
+        Publicar
+    </button>
+}
+else
+{
+    <a asp-controller="Autenticacao" asp-action="Login" class="bg-white text-[#1A365D] border border-[#1A365D]/30 hover:border-[#1A365D]/70 text-[10px] sm:text-[11px] font-medium px-3 py-2 sm:px-4 sm:py-2 rounded-full transition-all flex items-center gap-1.5 sm:gap-2 select-none whitespace-nowrap">
+        <svg class="w-3.5 h-3.5 opacity-90 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 4h5v16h-5"></path>
+            <line x1="3" y1="12" x2="15" y2="12"></line>
+            <polyline points="11 8 15 12 11 16"></polyline>
+        </svg>
+        <span>Área do Aluno (Login)</span>
+    </a>
+
+    <a asp-controller="Autenticacao" asp-action="Login" class="bg-[#1A365D]/60 text-[#FFFFFF] hover:bg-red-600 text-[9px] sm:text-[10px] font-bold tracking-wider uppercase px-3 py-2 sm:px-5 sm:py-2.5 rounded-lg border border-transparent shadow-md transition-all whitespace-nowrap flex items-center justify-center" title="Faça login para poder publicar sua arte!">
+        Publicar
+    </a>
+}
+    </div>
             
         </div>
     </header>
@@ -149,7 +156,7 @@
                     <span class="text-[8px] font-bold bg-[#E5A93B]/10 text-[#E5A93B] border border-[#E5A93B]/20 rounded-sm px-1.5 py-0.5">MUSEU COOPERATIVO</span>
                 </div>
                 <p class="text-[#1A365D]/70 text-xs leading-relaxed max-w-md">
-                    O ateliê público virtual onde a engenharia se junta às artes plásticas e gráficas para consolidar ideias e revelar criadores de elite para a indústria.
+                    O Ateliê público virtual onde a engenharia se junta às artes plásticas e gráficas para consolidar ideias e revelar criadores de elite para a indústria.
                 </p>
             </div>
 

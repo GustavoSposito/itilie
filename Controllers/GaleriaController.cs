@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Http; // Necessário para usar o IFormFile
+using Microsoft.AspNetCore.Http;
 using Museu_ITILIE.Services;
 using Museu_ITILIE.Models;
+using Museu_ITILIE.Context;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.IO;
 using System.Linq;
@@ -11,14 +13,14 @@ namespace Museu_ITILIE.Controllers
     public class GaleriaController : Controller
     {
         private readonly ObraService _obraService;
+        private readonly ItilieContext _context;
 
-        // O construtor recebe o Service que você criou
-        public GaleriaController(ObraService obraService)
+        public GaleriaController(ObraService obraService, ItilieContext context)
         {
             _obraService = obraService;
+            _context = context;
         }
 
-        // 1. ROTA DA TELA DA GALERIA (GET) - Gerencia a listagem e os filtros de busca
         public IActionResult Index(string? category, string? course, string? unit, string? searchQuery)
         {
             var todasAsObras = _obraService.ObterGaleriaCompleta(searchQuery ?? "");
@@ -33,12 +35,10 @@ namespace Museu_ITILIE.Controllers
             if (!string.IsNullOrEmpty(unit))
                 obrasQuery = obrasQuery.Where(o => o.SedeRegional == unit);
 
-            // Monta as listas dinâmicas dos filtros baseadas nas obras existentes
             ViewBag.Categories = todasAsObras.Select(o => o.Category).Where(c => c != null).Distinct().ToList();
             ViewBag.Courses = todasAsObras.Select(o => o.AcademicCourse).Where(c => c != null).Distinct().ToList();
             ViewBag.Units = todasAsObras.Select(o => o.SedeRegional).Where(u => u != null).Distinct().ToList();
 
-            // Mantém os estados selecionados na tela para o usuário saber o que filtrou
             ViewBag.SelectedCategory = category;
             ViewBag.SelectedCourse = course;
             ViewBag.SelectedUnit = unit;
@@ -47,86 +47,145 @@ namespace Museu_ITILIE.Controllers
             return View(obrasQuery.ToList());
         }
 
-        // 2. NOVA ROTA DE DETALHES (GET) - Corrige o erro 404 ao tentar abrir uma obra específica
         public IActionResult Details(int id)
         {
-            // Busca os dados da obra no Service pelo ID dela
             var obra = _obraService.ObterObraPorId(id);
-            
-            // Se a obra não for encontrada por segurança, manda um aviso de erro
-            if (obra == null)
+            if (obra == null) return NotFound();
+
+            var comentarios = _context.Comentario_Obra
+                .Where(c => c.IdObra == id)
+                .OrderByDescending(c => c.DataComentario)
+                .ToList();
+
+            foreach (var c in comentarios)
             {
-                return NotFound();
+                if (c.IdUsuario.HasValue)
+                {
+                    var user = _context.Usuario.FirstOrDefault(u => u.IdUsuario == c.IdUsuario);
+                    c.Author = user?.Nome ?? "Membro da Comunidade";
+                }
+                else if (c.IdArtista.HasValue)
+                {
+                    var artist = _context.Artista.FirstOrDefault(a => a.IdArtista == c.IdArtista);
+                    c.Author = artist?.Nome ?? "Membro da Comunidade";
+                }
+                else
+                {
+                    c.Author = "Membro da Comunidade";
+                }
             }
-            
-            // Se der tudo certo, abre a tela Details.cshtml passando as informações da obra
+
+            obra.Comments = comentarios;
+            obra.Likes = _context.Like_Obra.Count(l => l.IdObra == id);
+
             return View(obra);
         }
 
-        // 3. ROTA DE PUBLICAÇÃO (POST) - Recebe o formulário e processa arquivos físicos
         [HttpPost]
-        [ValidateAntiForgeryToken] // Proteção de segurança
-        [RequestSizeLimit(104857600)] // 🔥 Mantido aqui: Libera uploads de até 100MB
+        [ValidateAntiForgeryToken]
+        [RequestSizeLimit(104857600)]
         public IActionResult Publish(Obra novaObra, IFormFile arquivoUpload)
         {
-            // Remove o campo 'Image' da validação automática do .NET.
-            // Como mudamos o campo para upload de arquivo, a string 'Image' será preenchida manualmente via código abaixo.
             ModelState.Remove("Image");
 
             if (ModelState.IsValid)
             {
-                // Verifica se o usuário realmente enviou, arrastou ou escolheu um arquivo válido
                 if (arquivoUpload != null && arquivoUpload.Length > 0)
                 {
-                    // Pasta "uploads" dentro do wwwroot
                     var pastaDestino = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads");
+                    if (!Directory.Exists(pastaDestino)) Directory.CreateDirectory(pastaDestino);
                     
-                    // Se a pasta não existir no projeto, cria automaticamente
-                    if (!Directory.Exists(pastaDestino))
-                    {
-                        Directory.CreateDirectory(pastaDestino);
-                    }
-                    
-                    // Pega a extensão original do arquivo
                     var extensao = Path.GetExtension(arquivoUpload.FileName).ToLower();
-                    
-                    // Gera um nome único aleatório (GUID)
                     var nomeUnicoArquivo = Guid.NewGuid().ToString() + extensao;
-                    
-                    // Une o caminho da pasta com o nome único gerado
                     var caminhoCompleto = Path.Combine(pastaDestino, nomeUnicoArquivo);
                     
-                    // Grava fisicamente o arquivo temporário enviado na pasta definitiva do servidor
                     using (var stream = new FileStream(caminhoCompleto, FileMode.Create))
                     {
                         arquivoUpload.CopyTo(stream);
                     }
-                    
-                    // Alimenta a propriedade da Obra com o caminho interno
                     novaObra.Image = "/uploads/" + nomeUnicoArquivo;
                 }
-
-                // Envia o objeto da Obra totalmente preenchido para o Service persistir
                 _obraService.AdicionarObra(novaObra);
-
-                // Redireciona com sucesso e atualiza a tela da Galeria
                 return RedirectToAction("Index");
             }
-
-            // Se cair aqui por alguma falha de validação dos dados, apenas recarrega a página de forma segura
             return RedirectToAction("Index");
         }
 
-        // 🗑️ ROTA DE EXCLUSÃO (POST) - CORRIGIDA PARA USAR O SERVICE
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Delete(int id)
         {
-        // Chama o método síncrono que acabamos de ajustar no ObraService
             _obraService.DeletarObra(id);
-
-        // Redireciona de volta para a galeria limpa
             return RedirectToAction("Index", "Galeria");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+       public IActionResult ToggleLike(int id)
+{
+    var tipoUsuario = HttpContext.Session.GetString("TipoUsuario");
+    var idLogado = HttpContext.Session.GetInt32("IdLogado");
+
+    if (string.IsNullOrEmpty(tipoUsuario) || idLogado == null)
+        return RedirectToAction("Login", "Autenticacao");
+
+    LikeObra? likeExistente = (tipoUsuario == "Usuario")
+        ? _context.Like_Obra.FirstOrDefault(l => l.IdObra == id && l.IdUsuario == idLogado)
+        : _context.Like_Obra.FirstOrDefault(l => l.IdObra == id && l.IdArtista == idLogado);
+
+    if (likeExistente == null)
+    {
+        var novoLike = new LikeObra
+        {
+            IdObra = id,
+            DataLike = DateTime.Now,
+            IdUsuario = (tipoUsuario == "Usuario") ? idLogado : null,
+            IdArtista = (tipoUsuario == "Artista") ? idLogado : null
+        };
+
+        // ← linha chave que resolve o erro
+        _context.Entry(novoLike).State = EntityState.Added;
+        _context.SaveChanges();
+    }
+    else
+    {
+        _context.Like_Obra.Remove(likeExistente);
+        _context.SaveChanges();
+    }
+
+    return RedirectToAction("Details", new { id = id });
+}
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult AddComment(int idObra, string textoComentario)
+        {
+            var tipoUsuario = HttpContext.Session.GetString("TipoUsuario");
+            var idLogado = HttpContext.Session.GetInt32("IdLogado");
+
+            if (string.IsNullOrEmpty(tipoUsuario) || idLogado == null)
+            {
+                return RedirectToAction("Login", "Autenticacao");
+            }
+
+            if (string.IsNullOrEmpty(textoComentario))
+            {
+                return RedirectToAction("Details", new { id = idObra });
+            }
+
+            var novoComentario = new ComentarioObra
+            {
+                IdObra = idObra,
+                Texto = textoComentario,
+                DataComentario = DateTime.Now,
+                IdUsuario = (tipoUsuario == "Usuario") ? idLogado : null,
+                IdArtista = (tipoUsuario == "Artista") ? idLogado : null
+            };
+
+            _context.Comentario_Obra.Add(novoComentario);
+            _context.SaveChanges();
+
+            return RedirectToAction("Details", new { id = idObra });
         }
     }
 }

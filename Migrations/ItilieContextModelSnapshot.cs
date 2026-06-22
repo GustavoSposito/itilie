@@ -68,11 +68,15 @@ namespace Museu_ITILIE.Migrations
                         .HasColumnType("datetime2")
                         .HasColumnName("DataComentario");
 
+                    b.Property<int?>("IdArtista")
+                        .HasColumnType("int")
+                        .HasColumnName("Id_Artista");
+
                     b.Property<int>("IdObra")
                         .HasColumnType("int")
                         .HasColumnName("Id_Obra");
 
-                    b.Property<int>("IdUsuario")
+                    b.Property<int?>("IdUsuario")
                         .HasColumnType("int")
                         .HasColumnName("Id_Usuario");
 
@@ -81,6 +85,8 @@ namespace Museu_ITILIE.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("IdComentario");
+
+                    b.HasIndex("IdArtista");
 
                     b.HasIndex("IdObra");
 
@@ -103,7 +109,17 @@ namespace Museu_ITILIE.Migrations
                         .HasColumnType("datetime2")
                         .HasColumnName("DataLike");
 
+                    b.Property<int?>("IdArtista")
+                        .HasColumnType("int")
+                        .HasColumnName("Id_Artista");
+
+                    b.Property<int>("IdLike")
+                        .HasColumnType("int")
+                        .HasColumnName("Id_Like");
+
                     b.HasKey("IdUsuario", "IdObra");
+
+                    b.HasIndex("IdArtista");
 
                     b.HasIndex("IdObra");
 
@@ -207,6 +223,10 @@ namespace Museu_ITILIE.Migrations
 
             modelBuilder.Entity("Museu_ITILIE.Models.ComentarioObra", b =>
                 {
+                    b.HasOne("Museu_ITILIE.Models.Artista", "Artista")
+                        .WithMany()
+                        .HasForeignKey("IdArtista");
+
                     b.HasOne("Museu_ITILIE.Models.Obra", "Obra")
                         .WithMany()
                         .HasForeignKey("IdObra")
@@ -215,9 +235,9 @@ namespace Museu_ITILIE.Migrations
 
                     b.HasOne("Museu_ITILIE.Models.Usuario", "Usuario")
                         .WithMany()
-                        .HasForeignKey("IdUsuario")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("IdUsuario");
+
+                    b.Navigation("Artista");
 
                     b.Navigation("Obra");
 
@@ -226,6 +246,10 @@ namespace Museu_ITILIE.Migrations
 
             modelBuilder.Entity("Museu_ITILIE.Models.LikeObra", b =>
                 {
+                    b.HasOne("Museu_ITILIE.Models.Artista", "Artista")
+                        .WithMany()
+                        .HasForeignKey("IdArtista");
+
                     b.HasOne("Museu_ITILIE.Models.Obra", "Obra")
                         .WithMany("LikeObras")
                         .HasForeignKey("IdObra")
@@ -237,6 +261,8 @@ namespace Museu_ITILIE.Migrations
                         .HasForeignKey("IdUsuario")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Artista");
 
                     b.Navigation("Obra");
 

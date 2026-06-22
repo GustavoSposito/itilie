@@ -12,10 +12,17 @@ namespace Museu_ITILIE.Models
         public int IdComentario { get; set; }
 
         [Column("Id_Usuario")]
-        public int IdUsuario { get; set; }
+        public int? IdUsuario { get; set; }
 
         [ForeignKey("IdUsuario")]
-        public Usuario Usuario { get; set; } = null!;
+        public Usuario? Usuario { get; set; }
+
+        // ADICIONADO: O mapeamento para a coluna no banco
+        [Column("Id_Artista")] 
+        public int? IdArtista { get; set; }
+
+        [ForeignKey("IdArtista")]
+        public Artista? Artista { get; set; }
 
         [Column("Id_Obra")]
         public int IdObra { get; set; }
@@ -30,7 +37,7 @@ namespace Museu_ITILIE.Models
         public DateTime DataComentario { get; set; } = DateTime.Now;
 
         // ==========================================================
-        // PROPRIEDADES DA TELA (Apelidos para o Details.cshtml funcionar)
+        // PROPRIEDADES DA TELA
         // ==========================================================
 
         [NotMapped]
@@ -40,9 +47,6 @@ namespace Museu_ITILIE.Models
         public DateTime Date => DataComentario;
 
         [NotMapped]
-        public string Author { get; set; } = "Membro da Comunidade";
-
-        [NotMapped]
-        public string Role { get; set; } = "Mackenzista";
+        public string? Author { get; set; } = "Membro da Comunidade";
     }
 }

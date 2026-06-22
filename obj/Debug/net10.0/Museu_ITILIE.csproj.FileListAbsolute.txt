@@ -216,3 +216,4 @@ C:\Users\39044278819\Desktop\Museu_ITILIE\obj\Debug\net10.0\refint\Museu_ITILIE.
 C:\Users\39044278819\Desktop\Museu_ITILIE\obj\Debug\net10.0\Museu_ITILIE.pdb
 C:\Users\39044278819\Desktop\Museu_ITILIE\obj\Debug\net10.0\Museu_ITILIE.genruntimeconfig.cache
 C:\Users\39044278819\Desktop\Museu_ITILIE\obj\Debug\net10.0\ref\Museu_ITILIE.dll
+C:\Users\39044278819\Desktop\Museu_ITILIE\obj\Debug\net10.0\Museu_ITILIE.sourcelink.json
